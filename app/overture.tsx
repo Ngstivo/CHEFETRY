@@ -54,6 +54,7 @@ export function Overture({ pl }: { pl: boolean }) {
     function show() {
       if (!dialog || !field || dialog.open) return;
       dialog.showModal();
+      if (track) track.preload = "auto";
       if (track && track.currentTime) track.currentTime = 0;
       timer = window.setTimeout(leave, duration);
       if (!reduced.matches) stop = illuminate(field);

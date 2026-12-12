@@ -27,7 +27,9 @@ for (const width of [390, 1440]) {
     await intro.getByRole("button", { name: "Enter" }).click();
     await expect(intro).not.toBeVisible();
     expect(
-      await intro.locator("audio").evaluate((a: HTMLAudioElement) => a.paused),
+      await page
+        .locator(".overture audio")
+        .evaluate((a: HTMLAudioElement) => a.paused),
     ).toBe(true);
     await page.reload();
     await expect(page.getByPlaceholder("Enter your city")).toBeVisible();
