@@ -1,0 +1,6 @@
+# Verification
+
+Use Node 24. Run npm test, npm run lint and npm run build. The Node suite boots disposable PGlite with local stand-ins for Supabase auth roles, applies the migration and exercises pricing, restaurant approval, reservation conflicts, user isolation, quote acceptance, simulated settlement and commission. Sequential duplicate inserts do not prove concurrency under hosted load.
+
+For staging, create distinct test identities for two restaurants, a customer, staff and an administrator. Verify email login, denial across tenants, simultaneous reservations, allergy visibility, quote replacement, cancellation terms and review moderation. Replay signed Stripe sandbox success, failure and refund events, verify one journal entry per operation and reconcile transfers against Stripe. Repeat for instant bookings, PLN and EUR. Test mobile keyboard access and screen readers. These hosted tests are outstanding.
+After building, run npx playwright install chromium and npx playwright test for desktop and mobile discovery checks. Alternatively set BROWSER_CHANNEL to msedge to use installed Edge. The PostgreSQL suite also checks transfer authorization, duplicate transfers and a partial refund.

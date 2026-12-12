@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { Globe2, UserRound, ChefHat, Menu } from "lucide-react";
 import { submit } from "./actions";
@@ -27,9 +28,11 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
   const t = (a: string, b: string) => (pl ? b : a);
   const links = (
     <>
-      <a href="/?view=explore">{t("Experiences", "Oferta")}</a>
-      <a href="/#how">{t("How it works", "Jak to działa")}</a>
-      <a href="/?view=studio">{t("For restaurants", "Dla restauracji")}</a>
+      <Link href="/?view=explore">{t("Experiences", "Oferta")}</Link>
+      <Link href="/#how">{t("How it works", "Jak to działa")}</Link>
+      <Link href="/?view=studio">
+        {t("For restaurants", "Dla restauracji")}
+      </Link>
     </>
   );
   const account = (
@@ -46,10 +49,10 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
           {pl ? "PL" : "EN"}
         </button>
       </form>
-      <a className="btn" href="/?view=account">
+      <Link className="btn" href="/?view=account">
         <UserRound size={17} />
         {user ? t("Account", "Konto") : t("Sign in", "Zaloguj się")}
-      </a>
+      </Link>
     </>
   );
   const view = q.view;
@@ -165,7 +168,7 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
                 <article key={e.id}>
                   <small>{e.city}</small>
                   <h3>
-                    <a href={"/?view=experience&id=" + e.id}>{e.title}</a>
+                    <Link href={"/?view=experience&id=" + e.id}>{e.title}</Link>
                   </h3>
                   {e.name} · {e.chef}
                   <p>
@@ -177,14 +180,14 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
             </div>
           )}
           {results?.data && results.data.length > 12 && (
-            <a
+            <Link
               href={
                 "/?" +
                 new URLSearchParams({ ...q, offset: String(offset + 12) })
               }
             >
               Next page
-            </a>
+            </Link>
           )}
         </>
       );
@@ -204,9 +207,9 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
           {(
             await db?.from("listings").select().eq("restaurant", r.id)
           )?.data?.map((e) => (
-            <a key={e.id} href={"/?view=experience&id=" + e.id}>
+            <Link key={e.id} href={"/?view=experience&id=" + e.id}>
               {e.title}
-            </a>
+            </Link>
           ))}
         </>
       ) : (
@@ -228,9 +231,9 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
       return (
         <>
           <h1>{e.title}</h1>
-          <a href={"/?view=restaurant&id=" + e.restaurant}>
+          <Link href={"/?view=restaurant&id=" + e.restaurant}>
             {e.name} · {e.chef} · {e.city}
-          </a>
+          </Link>
           <p>{e.menu}</p>
           <p>
             {money(e.price, e.currency)} {e.per_guest ? "per person" : "fixed"}{" "}
@@ -266,7 +269,7 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
               )}
             </>
           ) : (
-            <a href="/?view=login">Sign in to book</a>
+            <Link href="/?view=login">Sign in to book</Link>
           )}
           {(
             await db?.from("feedback").select().eq("experience", e.id)
@@ -321,10 +324,10 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
   return (
     <>
       <header className="wrap">
-        <a className="brand" href="/">
+        <Link className="brand" href="/">
           <ChefHat size={34} strokeWidth={1.4} />
           CHEFETRY
-        </a>
+        </Link>
         <nav>{links}</nav>
         <nav>{account}</nav>
         <details className="mobile">
@@ -358,9 +361,9 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
       </main>
       <footer>
         <strong>CHEFETRY</strong> Where chefs create experiences.
-        <a href="/?view=legal">Terms & privacy</a>
-        <a href="/?view=staff">Staff</a>
-        <a href="/?view=studio">Restaurants</a>
+        <Link href="/?view=legal">Terms & privacy</Link>
+        <Link href="/?view=staff">Staff</Link>
+        <Link href="/?view=studio">Restaurants</Link>
       </footer>
     </>
   );

@@ -32,6 +32,27 @@ export async function POST(req: Request) {
         intent: s.payment_intent,
         cents: s.amount_total,
         iso: s.currency,
+        attempt_id: s.metadata.attempt,
+      });
+      if (error) return new Response(null, { status: 500 });
+    }
+  }
+  if (
+    event.type === "transfer.created" ||
+    event.type === "refund.created" ||
+    event.type === "refund.updated"
+  ) {
+    const x = event.data.object;
+    if (
+      x.metadata?.job &&
+      (x.object === "transfer" || x.status === "succeeded")
+    ) {
+      const { error } = await privileged().rpc("record_outflow", {
+        job: x.metadata.job,
+        reference: x.id,
+        cents: x.amount,
+        iso: x.currency,
+        operation: x.object,
       });
       if (error) return new Response(null, { status: 500 });
     }

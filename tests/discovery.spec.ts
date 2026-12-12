@@ -1,0 +1,26 @@
+import { test, expect } from "@playwright/test";
+for (const width of [390, 1440]) {
+  test("discovery and navigation " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Exceptional dining",
+    );
+    await expect(
+      page.getByText("Private dining", { exact: true }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await page.getByPlaceholder("Enter your city").fill("Warsaw");
+    await page.getByPlaceholder("Add guests").fill("4");
+    await page.getByRole("button", { name: "Search" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Find your experience",
+    );
+    await expect(page.locator("input[name=city]")).toHaveValue("Warsaw");
+    await expect(page.locator("input[name=guests]")).toHaveValue("4");
+    await page.goto("/?view=staff");
+    await expect(page.getByText("My assignments")).toHaveCount(0);
+  });
+}

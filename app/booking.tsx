@@ -1,5 +1,5 @@
 "use client";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { money, total } from "./pricing";
 import { submit } from "./actions";
 import { motion } from "motion/react";
@@ -20,11 +20,11 @@ export function Booking({
   extras: { label: string; price: number }[];
   slots: { id: string; label: string }[];
 }) {
-  const { register, watch } = useForm({
+  const { register, control } = useForm({
     defaultValues: { guests: 1, selected: [] as string[] },
   });
-  const n = Number(watch("guests")),
-    selected = watch("selected");
+  const n = Number(useWatch({ control, name: "guests" })),
+    selected = useWatch({ control, name: "selected" });
   return (
     <motion.form
       initial={{ opacity: 0 }}

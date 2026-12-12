@@ -6,8 +6,8 @@ insert into categories(name,position) select name,n from unnest(array['Private d
 create table restaurants(id uuid primary key default gen_random_uuid(),owner uuid unique not null references auth.users,name text not null,city text not null,cuisine text,description text,chef text,bio text,status text default 'submitted',business text,account text unique);
 create table experiences(id uuid primary key default gen_random_uuid(),restaurant uuid references restaurants not null,title text not null,category text references categories,menu text,policy text,capacity int check(capacity>0),price bigint check(price>=0),currency text check(currency in ('PLN','EUR')),per_guest boolean,instant boolean,extras jsonb,published boolean default true);
 create table slots(id uuid primary key default gen_random_uuid(),experience uuid references experiences not null,restaurant uuid references restaurants not null,starts timestamptz not null,ends timestamptz not null,check(ends>starts),unique(restaurant,starts));
-create table bookings(id uuid primary key default gen_random_uuid(),customer uuid not null references auth.users,restaurant uuid references restaurants not null,slot uuid references slots not null,guests int not null,address text not null,allergies text,diet text,terms jsonb not null,amount bigint not null check(amount between 0 and 9007199254740991),base bigint not null,currency text not null,bps int not null,state text not null,expires timestamptz,payment text unique,refunded bigint default 0,staff uuid references auth.users,created timestamptz default now());
-create unique index reserved on bookings(slot) where state not in ('cancelled','rejected','expired','refunded');
+create table bookings(id uuid primary key default gen_random_uuid(),customer uuid not null references auth.users,restaurant uuid references restaurants not null,slot uuid references slots not null,guests int not null,address text not null,allergies text,diet text,terms jsonb not null,amount bigint not null check(amount between 0 and 9007199254740991),base bigint not null,currency text not null,bps int not null,state text not null,expires timestamptz,payment text unique,refunded bigint default 0,staff uuid references auth.users,attempt uuid,checkout_url text,created timestamptz default now());
+create unique index reserved on bookings(slot) where state not in ('cancelled','rejected','expired','refunded','partially refunded');
 create table events(id bigint generated always as identity primary key,actor uuid,action text,subject uuid,detail jsonb,created timestamptz default now());
 create table ledger(id bigint generated always as identity primary key,booking uuid references bookings,kind text,amount bigint,currency text,ref text unique,created timestamptz default now());
 create table receipts(id text primary key,created timestamptz default now());
@@ -43,7 +43,7 @@ create policy personal on favourites for select using(customer=auth.uid());
 create policy account on profiles for select using(id=auth.uid() or is_admin());
 create view directory as select id,name,city,cuisine,description,chef,bio from restaurants where status='approved';
 create view listings as select e.*,d.name,d.city,d.cuisine,d.chef from experiences e join directory d on d.id=e.restaurant join categories c on c.name=e.category where c.enabled and e.published;
-create view openings as select s.* from slots s join listings l on l.id=s.experience where starts>now() and not exists(select from bookings where slot=s.id and state not in ('cancelled','rejected','expired','refunded'));
+create view openings as select s.* from slots s join listings l on l.id=s.experience where starts>now() and not exists(select from bookings where slot=s.id and state not in ('cancelled','rejected','expired','refunded','partially refunded'));
 create view feedback as select experience,rating,body from reviews where visible;
 grant select on directory,listings,openings,feedback to anon,authenticated;
 create view assignments as select b.id,b.state,b.address,b.diet,b.allergies,b.guests,b.terms->>'menu' as menu,s.starts,s.ends from bookings b join slots s on s.id=b.slot where b.staff=auth.uid() and b.state in ('confirmed','preparation','in progress');
@@ -101,7 +101,7 @@ if n not between 1 and e.capacity then raise exception 'capacity'; end if;
 select coalesce(sum((item->>'price')::bigint),0) into extra from jsonb_array_elements(e.extras) with ordinality t(item,i) where (p->'selected')?i::text;
 b.base:=e.price*(case when e.per_guest then n else 1 end);
 insert into bookings(customer,restaurant,slot,guests,address,allergies,diet,terms,amount,base,currency,bps,state)
-values(u,e.restaurant,s.id,n,p->>'address',p->>'allergies',p->>'diet',to_jsonb(e)||jsonb_build_object('selected',p->'selected','include',cfg.include_extras),b.base+extra,b.base+case when cfg.include_extras then extra else 0 end,e.currency,cfg.bps,case when e.instant and not(p?'custom') then 'awaiting payment' else 'requested' end) returning id into target;
+values(u,e.restaurant,s.id,n,p->>'address',p->>'allergies',p->>'diet',to_jsonb(e)||jsonb_build_object('selected',p->'selected','include',cfg.include_extras,'starts',s.starts,'ends',s.ends),b.base+extra,b.base+case when cfg.include_extras then extra else 0 end,e.currency,cfg.bps,case when e.instant and not(p?'custom') then 'awaiting payment' else 'requested' end) returning id into target;
 else
 select * into strict b from bookings where id=target for update;
 select * into strict s from slots where id=b.slot;
@@ -115,7 +115,7 @@ next_state:='quoted';
 update bookings set amount=(p->>'price')::bigint,base=(p->>'price')::bigint,terms=terms||jsonb_build_object('offer',p->>'offer'),expires=least(s.starts,now()+interval '48 hours') where id=target;
 elsif op='accept' and buyer and b.state='quoted' and b.expires>now() and b.amount=(p->>'amount')::bigint and b.terms->>'offer'=p->>'offer' then next_state:='awaiting payment';
 elsif op='decline' and (provider or buyer) and b.state in ('requested','quoted','awaiting payment') then next_state:='cancelled';
-elsif op='pay' and buyer and b.state='awaiting payment' and s.starts>now() and exists(select from restaurants where id=b.restaurant and status='approved' and account is not null) then next_state:='processing';
+elsif op='pay' and buyer and b.state='awaiting payment' and s.starts>now() and exists(select from restaurants where id=b.restaurant and status='approved' and account is not null) then next_state:='processing';update bookings set attempt=(p->>'attempt')::uuid,checkout_url=null where id=target;
 elsif op='assign' and provider and b.state='confirmed' then
 update bookings set staff=(p->>'staff')::uuid where id=target;
 elsif op='prepare' and (provider or b.staff=u) and b.state='confirmed' then next_state:='preparation';
@@ -135,11 +135,12 @@ end $$;
 revoke all on function act from public,anon,authenticated;
 grant execute on function act to service_role;
 
-create function settle(event_id text,target uuid,kind text,intent text,cents bigint,iso text) returns void language plpgsql security definer set search_path=public,pg_temp as $$
+create function settle(event_id text,target uuid,kind text,intent text,cents bigint,iso text,attempt_id uuid default null) returns void language plpgsql security definer set search_path=public,pg_temp as $$
 declare b bookings;begin
 insert into receipts values(event_id,now()) on conflict do nothing;
 if not found then return;end if;
 select * into strict b from bookings where id=target for update;
+if b.attempt is distinct from attempt_id then if kind='paid' then raise exception 'old payment';end if;return;end if;
 if iso<>lower(b.currency) or cents<>b.amount then raise exception 'payment mismatch'; end if;
 if b.payment=intent then return; end if;
 if b.state<>'processing' then raise exception 'reconcile';end if;
@@ -153,4 +154,35 @@ insert into events(action,subject,detail) values(kind,target,jsonb_build_object(
 end $$;
 revoke all on function settle from public,anon,authenticated;
 grant execute on function settle to service_role;
+create table disbursements(id uuid primary key default gen_random_uuid(),booking uuid unique not null references bookings,kind text check(kind in ('refund','transfer')),amount bigint not null check(amount>0),currency text not null,provider_ref text unique,created timestamptz default now(),status text default 'pending');
+alter table disbursements enable row level security;
+revoke all on disbursements from public,anon,authenticated;
+grant select on disbursements to authenticated;
+create policy oversight on disbursements for select using(is_admin() or exists(select from bookings where id=booking and manages(restaurant)));
+create function authorize_outflow(u uuid,target uuid,operation text,cents bigint) returns uuid language plpgsql security definer set search_path=public,pg_temp as $$
+declare b bookings;job uuid; begin
+if not exists(select from admins where id=u) then raise exception 'forbidden';end if;
+select * into strict b from bookings where id=target for update;
+if operation='refund' and b.state='cancellation requested' and cents<=b.amount then
+update bookings set state='refund pending' where id=target;
+elsif operation='transfer' and b.state='completed' then
+select amount into strict cents from ledger where booking=target and kind='proceeds';
+else raise exception 'invalid operation';end if;
+insert into disbursements(booking,kind,amount,currency) values(target,operation,cents,b.currency) returning id into job;
+insert into events(actor,action,subject,detail) values(u,operation,target,jsonb_build_object('job',job,'amount',cents));
+return job; end $$;
+create function record_outflow(job uuid,reference text,cents bigint,iso text,operation text) returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare d disbursements;begin
+select * into strict d from disbursements where id=job and amount=cents and lower(currency)=iso and kind=operation for update;
+if d.provider_ref=reference then return;end if;
+if d.provider_ref is not null then raise exception 'duplicate';end if;
+update disbursements set status='succeeded',provider_ref=reference where id=job;
+insert into ledger(booking,kind,amount,currency,ref) values(d.booking,d.kind,cents,d.currency,reference);
+if operation='refund' then
+update bookings set refunded=cents,state=case when amount=cents then 'refunded' else 'partially refunded' end where id=d.booking;
+end if;
+insert into events(action,subject,detail) values(operation||' succeeded',d.booking,jsonb_build_object('reference',reference));
+end $$;
+revoke all on function authorize_outflow,record_outflow from public,anon,authenticated;
+grant execute on function authorize_outflow,record_outflow to service_role;
 

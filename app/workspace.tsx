@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { submit } from "./actions";
 import { money } from "./pricing";
 import type { database } from "./db";
@@ -63,10 +64,10 @@ export async function Workspace({
   const nav = (
     <>
       <div className="flex flex-wrap gap-4">
-        <a href="/?view=account">My account</a>
-        <a href="/?view=studio">Restaurant</a>
-        <a href="/?view=staff">Staff</a>
-        {admin && <a href="/?view=admin">Administration</a>}
+        <Link href="/?view=account">My account</Link>
+        <Link href="/?view=studio">Restaurant</Link>
+        <Link href="/?view=staff">Staff</Link>
+        {admin && <Link href="/?view=admin">Administration</Link>}
         {form("logout", "Sign out")}
       </div>
       <p>Account ID · {uid}</p>
@@ -337,12 +338,12 @@ export async function Workspace({
             {(
               await db.from("favourites").select().eq("customer", uid)
             ).data?.map((x) => (
-              <a
+              <Link
                 href={"/?view=experience&id=" + x.experience}
                 key={x.experience}
               >
                 Saved experience · {x.experience.slice(0, 8)}
-              </a>
+              </Link>
             ))}
           </details>
         </>
@@ -355,7 +356,7 @@ export async function Workspace({
             {b.terms.title} · {money(b.amount, b.currency)}
           </h3>
           <p>
-            {b.id} · {b.guests} guests · {b.address}
+            {b.terms.starts} · {b.id} · {b.guests} guests · {b.address}
           </p>
           <strong>Allergies · {b.allergies || "None specified"}</strong>
           <p>{b.diet}</p>
@@ -372,6 +373,17 @@ export async function Workspace({
           <p>
             {b.terms.offer} {b.state === "quoted" && " · expires " + b.expires}
           </p>
+          {control &&
+            b.state === "completed" &&
+            form("transfer", "Transfer net proceeds · sandbox", b.id)}
+          {control &&
+            b.state === "cancellation requested" &&
+            form(
+              "refund",
+              "Approve cancellation and refund · sandbox",
+              b.id,
+              field("price", "Refund in " + b.currency),
+            )}
           {!control && (
             <>
               {["requested", "quoted"].includes(b.state) &&
@@ -406,7 +418,7 @@ export async function Workspace({
               {["requested", "quoted", "awaiting payment"].includes(b.state) &&
                 form("decline", "Cancel booking", b.id)}
               {!studio &&
-                b.state === "awaiting payment" &&
+                ["awaiting payment", "processing"].includes(b.state) &&
                 form("pay", "Pay with Stripe · test mode", b.id)}
               {["confirmed", "preparation"].includes(b.state) &&
                 form("cancel", "Request cancellation", b.id)}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import {
   MapPin,
@@ -73,14 +74,14 @@ export function Home({ pl }: { pl: boolean }) {
       <section className="wrap blockSection">
         <div className="line">
           <h2>{t("Explore by occasion", "Wybierz okazję")}</h2>
-          <a href="/?view=explore">
+          <Link href="/?view=explore">
             {t("View all experiences", "Wszystkie oferty")}{" "}
             <ArrowRight size={18} />
-          </a>
+          </Link>
         </div>
         <div className="tiles">
           {names.map((name, i) => (
-            <a
+            <Link
               key={name}
               href={"/?view=explore&category=" + encodeURIComponent(name)}
             >
@@ -101,7 +102,7 @@ export function Home({ pl }: { pl: boolean }) {
                   : name}
                 <ArrowUpRight />
               </span>
-            </a>
+            </Link>
           ))}
         </div>
       </section>
@@ -131,9 +132,9 @@ export function Guide({ pl }: { pl: boolean }) {
           </article>
         ))}
       </div>
-      <a className="btn" href="/?view=studio">
+      <Link className="btn" href="/?view=studio">
         {pl ? "Dodaj restaurację" : "List your restaurant"} <ArrowRight />
-      </a>
+      </Link>
     </section>
   );
 }

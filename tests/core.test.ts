@@ -81,5 +81,41 @@ test("booking, tenant boundaries, settlement, duplicate events and commission", 
     3000,
   );
   assert.equal(Number((await one("select count(*) as n from ledger")).n), 3);
+  const transfer = "select authorize_outflow($1,$2,'transfer',0) as job";
+  await assert.rejects(db.query(transfer, [owner, b]));
+  const job = (await db.query<{ job: string }>(transfer, [admin, b])).rows[0]
+    .job;
+  await assert.rejects(db.query(transfer, [admin, b]));
+  const record = () =>
+    db.query("select record_outflow($1,'tr',17000,'pln','transfer')", [job]);
+  await record();
+  await record();
+  assert.equal(
+    Number(
+      (await one("select count(*) as n from ledger where kind='transfer'")).n,
+    ),
+    1,
+  );
+  await act(owner, "slot", e, { ...slot, starts: "2040-01-02T18:00" });
+  const second = (await one("select id from openings")).id;
+  await act(buyer, "book", second, form);
+  const id = (await one("select id from bookings where state='requested'")).id;
+  await act(owner, "quote", id, { price: 20000, offer: "all" });
+  await act(buyer, "accept", id, { amount: 20000, offer: "all" });
+  await act(buyer, "pay", id);
+  await db.query("select settle('evt2',$1,'paid','pi2',20000,'pln')", [id]);
+  await act(buyer, "cancel", id);
+  const refund = "select authorize_outflow($1,$2,'refund',$3) as job";
+  await assert.rejects(db.query(refund, [admin, id, 21000]));
+  const refundJob = (
+    await db.query<{ job: string }>(refund, [admin, id, 15000])
+  ).rows[0].job;
+  await db.query("select record_outflow($1,'re',15000,'pln','refund')", [
+    refundJob,
+  ]);
+  assert.equal(
+    (await one("select state from bookings where payment='pi2'")).state,
+    "partially refunded",
+  );
   await db.close();
 });

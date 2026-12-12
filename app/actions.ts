@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { database, ready, origin } from "./db";
-import { checkout, connect } from "./stripe";
+import { checkout, connect, outflow } from "./stripe";
 import { privileged } from "./db";
 import { minor } from "./pricing";
 const str = z.string().trim().min(1).max(4000),
@@ -141,7 +141,14 @@ export async function submit(f: FormData) {
           .uuid()
           .nullable()
           .parse(f.get("target") || null);
-        if (op === "pay" && target) path = await checkout(user.id, target);
+        if ((op === "refund" || op === "transfer") && target)
+          await outflow(
+            user.id,
+            target,
+            op,
+            op === "refund" ? price.parse(f.get("price")) : 0,
+          );
+        else if (op === "pay" && target) path = await checkout(user.id, target);
         else {
           if (!Object.hasOwn(rules, op)) throw Error();
           const p = rules[op].parse({
