@@ -8,7 +8,7 @@ for (const width of [390, 1440]) {
     await expect(intro.locator("p")).toHaveText(
       "Where chefs create experiences.",
     );
-    await intro.getByText("Sound on").click();
+    await intro.click({ position: { x: 12, y: 120 } });
     await page.waitForFunction(
       () => document.querySelector("audio")!.currentTime > 0.15,
       null,
@@ -36,6 +36,10 @@ for (const width of [390, 1440]) {
     await expect(intro).not.toBeVisible();
     await page.getByRole("button", { name: "Replay intro" }).click();
     await expect(intro).toBeVisible();
+    await expect(intro.getByText("Mute")).toBeVisible();
+    await intro.getByText("Mute").click();
+    await intro.click({ position: { x: 12, y: 120 } });
+    await expect(intro.getByText("Sound on")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(intro).not.toBeVisible();
   });

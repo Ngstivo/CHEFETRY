@@ -9,6 +9,7 @@ const duration = 8800;
 
 export function Overture({ pl }: { pl: boolean }) {
   const [playing, setPlaying] = useState(false);
+  const retry = useRef(false);
   const sound = useRef<HTMLAudioElement>(null);
   const ref = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -17,6 +18,7 @@ export function Overture({ pl }: { pl: boolean }) {
   useLayoutEffect(() => {
     const track = sound.current;
     const mute = () => {
+      retry.current = false;
       track?.pause();
     };
     const dialog = ref.current,
@@ -54,8 +56,13 @@ export function Overture({ pl }: { pl: boolean }) {
     function show() {
       if (!dialog || !field || dialog.open) return;
       dialog.showModal();
-      if (track) track.preload = "auto";
-      if (track && track.currentTime) track.currentTime = 0;
+
+      if (track && !document.hidden) {
+        track.volume = 0.65;
+        track.currentTime = 0;
+        retry.current = true;
+        void track.play().catch(() => {});
+      }
       timer = window.setTimeout(leave, duration);
       if (!reduced.matches) stop = illuminate(field);
     }
@@ -85,6 +92,16 @@ export function Overture({ pl }: { pl: boolean }) {
       </button>
       <dialog
         ref={ref}
+        onClick={(event) => {
+          if ((event.target as Element).closest("button")) return;
+          const track = sound.current;
+          if (retry.current && track?.paused) void track.play().catch(() => {});
+        }}
+        onKeyDown={(event) => {
+          if (["Escape", "Enter", " "].includes(event.key)) return;
+          const track = sound.current;
+          if (retry.current && track?.paused) void track.play().catch(() => {});
+        }}
         className="overture"
         aria-label="CHEFETRY"
         onCancel={(e) => {
@@ -139,7 +156,10 @@ export function Overture({ pl }: { pl: boolean }) {
           ref={sound}
           src="/steak.mp3"
           preload="none"
-          onPlaying={() => setPlaying(true)}
+          onPlaying={() => {
+            retry.current = false;
+            setPlaying(true);
+          }}
           onPause={() => setPlaying(false)}
         />
         <button
@@ -149,6 +169,7 @@ export function Overture({ pl }: { pl: boolean }) {
           onClick={() => {
             const track = sound.current;
             if (!track) return;
+            retry.current = false;
             track.volume = 0.65;
             if (track.paused) void track.play().catch(() => setPlaying(false));
             else track.pause();
