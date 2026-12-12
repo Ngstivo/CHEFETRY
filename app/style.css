@@ -70,27 +70,15 @@ button.plain {
   color: inherit;
   padding: 5px;
 }
-.hero {
-  position: relative;
-  isolation: isolate;
-  color: #fffaf0;
-  background: #292115;
-}
-.hero > img,
 .tiles img {
   z-index: -2;
   object-fit: cover;
 }
-.hero:after,
 .tiles a:after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #140f0699, transparent 72%);
   z-index: -1;
-}
-.hero .wrap {
-  padding: clamp(65px, 6.6vw, 112px) 0 clamp(58px, 5.4vw, 95px);
 }
 small {
   font: 600 12px "DM Sans";
@@ -118,19 +106,6 @@ h3 {
     "Times New Roman",
     serif;
   letter-spacing: -0.035em;
-}
-.hero h1 {
-  font-size: clamp(60px, 6.25vw, 110px);
-  line-height: 1.01;
-}
-em {
-  color: #edd4a3;
-}
-.hero p {
-  font-size: clamp(17px, 1.34vw, 23px);
-  max-width: 475px;
-  margin: 24px 0 38px;
-  text-wrap: pretty;
 }
 .search {
   display: grid;
@@ -319,50 +294,6 @@ details {
   }
   .brand svg {
     width: 25px;
-  }
-  .hero > img {
-    object-position: 67% center;
-  }
-  .hero:after {
-    background: #130d0594;
-  }
-  .hero h1 {
-    font-size: clamp(39px, 10.4vw, 62px);
-  }
-  .hero .wrap {
-    padding: 56px 0 35px;
-  }
-  .hero p {
-    margin: 18px 0 28px;
-  }
-  .search {
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-  }
-  .search label:first-of-type,
-  .search button {
-    grid-column: span 2;
-    width: 100%;
-  }
-  .search label:first-of-type {
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 10px;
-  }
-  .search label:nth-of-type(2) {
-    border: none;
-  }
-  .search label {
-    padding: 0;
-    grid-template-columns: 24px 1fr;
-  }
-  .search label:last-of-type {
-    padding-left: 12px;
-  }
-  .search input {
-    font-size: 14px;
-  }
-  .search button {
-    height: 46px;
   }
   .blockSection {
     padding: 35px 0;

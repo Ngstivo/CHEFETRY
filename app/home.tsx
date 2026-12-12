@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { Gallery } from "./gallery";
 import {
   MapPin,
   CalendarDays,
@@ -19,7 +20,7 @@ export function Home({ pl }: { pl: boolean }) {
   return (
     <>
       <section className="hero">
-        <Image src="/chef.webp" fill priority sizes="100vw" alt="" />
+        <Gallery pl={pl} />
         <div className="wrap">
           <small>
             {t("Restaurant chefs at home", "Kucharze z restauracji u Ciebie")}
@@ -71,7 +72,7 @@ export function Home({ pl }: { pl: boolean }) {
           </form>
         </div>
       </section>
-      <section className="wrap blockSection">
+      <section className="wrap blockSection" id="occasions">
         <div className="line">
           <h2>{t("Explore by occasion", "Wybierz okazję")}</h2>
           <Link href="/?view=explore">
@@ -111,30 +112,49 @@ export function Home({ pl }: { pl: boolean }) {
 }
 export function Guide({ pl }: { pl: boolean }) {
   return (
-    <section id="how" className="wrap blockSection">
-      <h2>{pl ? "Jak to działa" : "How it works"}</h2>
-      <div className="grid gap-8 md:grid-cols-3">
-        {(pl
-          ? [
-              "Wybierz restaurację, która obsługuje Twoją okolicę w wybranym terminie.",
-              "Wybierz menu, omów alergie z restauracją i sprawdź cenę oraz zasady anulowania.",
-              "W dniu spotkania kucharz z restauracji przyjedzie pod wskazany adres i przygotuje posiłek dla Twoich gości.",
-            ]
-          : [
-              "Choose a restaurant that serves your area on your event date.",
-              "Pick a menu, discuss allergies with the restaurant and review the price and cancellation terms.",
-              "On the day, a chef from the restaurant comes to your home or venue to cook for your guests.",
-            ]
-        ).map((v, i) => (
-          <article key={v}>
-            <small>0{i + 1}</small>
-            {v}
-          </article>
-        ))}
-      </div>
-      <Link className="btn" href="/?view=studio">
-        {pl ? "Dodaj restaurację" : "List your restaurant"} <ArrowRight />
-      </Link>
-    </section>
+    <>
+      <section id="how" className="wrap blockSection">
+        <div className="kitchen">
+          <Image
+            src="/chef.webp"
+            fill
+            sizes="(max-width:980px) 90vw, 45vw"
+            alt={
+              pl
+                ? "Kucharz przygotowuje przegrzebki"
+                : "Chef finishing a plate of scallops"
+            }
+          />
+        </div>
+        <div>
+          <h2>{pl ? "Jak to działa" : "How it works"}</h2>
+          <div>
+            {(pl
+              ? [
+                  "Wybierz restaurację, która obsługuje Twoją okolicę w wybranym terminie.",
+                  "Wybierz menu, omów alergie z restauracją i sprawdź cenę oraz zasady anulowania.",
+                  "W dniu spotkania kucharz z restauracji przyjedzie pod wskazany adres i przygotuje posiłek dla Twoich gości.",
+                ]
+              : [
+                  "Choose a restaurant that serves your area on your event date.",
+                  "Pick a menu, discuss allergies with the restaurant and review the price and cancellation terms.",
+                  "On the day, a chef from the restaurant comes to your home or venue to cook for your guests.",
+                ]
+            ).map((v, i) => (
+              <article key={v}>
+                <small>0{i + 1}</small>
+                {v}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="partner">
+        <h2>{pl ? "Prowadzisz restaurację?" : "Run a restaurant?"}</h2>
+        <Link className="btn" href="/?view=studio">
+          {pl ? "Dodaj restaurację" : "List your restaurant"} <ArrowRight />
+        </Link>
+      </section>
+    </>
   );
 }

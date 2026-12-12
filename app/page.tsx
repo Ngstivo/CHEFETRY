@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { Globe2, UserRound, ChefHat, Menu } from "lucide-react";
+import { Globe2, UserRound, ConciergeBell, Menu } from "lucide-react";
 import { submit } from "./actions";
 import { database, ready } from "./db";
 import { Home, Guide } from "./home";
@@ -372,9 +372,9 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
   }
   return (
     <>
-      <header className="wrap">
+      <header className={view ? "wrap" : "wrap over"}>
         <Link className="brand" href="/">
-          <ChefHat size={34} strokeWidth={1.4} />
+          <ConciergeBell size={34} strokeWidth={1.4} />
           CHEFETRY
         </Link>
         <nav>{links}</nav>

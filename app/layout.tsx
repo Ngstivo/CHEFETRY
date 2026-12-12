@@ -1,6 +1,7 @@
 import "@fontsource/dm-sans/400.css";
 import "@fontsource/dm-sans/600.css";
 import "./style.css";
+import "./cinema.css";
 import { cookies } from "next/headers";
 import { origin } from "./db";
 export const metadata = {
