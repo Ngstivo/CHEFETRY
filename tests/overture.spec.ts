@@ -5,6 +5,7 @@ for (const width of [390, 1440]) {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     const intro = page.getByRole("dialog", { name: "CHEFETRY" });
     await expect(intro).toBeVisible();
+    await expect(intro.getByText("Sound on")).toHaveCount(0);
     await expect(intro.locator("p")).toHaveText(
       "Where chefs create experiences.",
     );
@@ -36,10 +37,12 @@ for (const width of [390, 1440]) {
     await expect(intro).not.toBeVisible();
     await page.getByRole("button", { name: "Replay intro" }).click();
     await expect(intro).toBeVisible();
+    await expect(intro.getByText("Sound on")).toHaveCount(0);
     await expect(intro.getByText("Mute")).toBeVisible();
     await intro.getByText("Mute").click();
     await intro.click({ position: { x: 12, y: 120 } });
-    await expect(intro.getByText("Sound on")).toBeVisible();
+    await expect(intro.getByText("Unmute")).toBeVisible();
+    await expect(intro.locator("audio")).toHaveJSProperty("muted", true);
     await page.keyboard.press("Escape");
     await expect(intro).not.toBeVisible();
   });

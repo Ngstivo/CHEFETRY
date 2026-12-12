@@ -9,6 +9,7 @@ const duration = 8800;
 
 export function Overture({ pl }: { pl: boolean }) {
   const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
   const retry = useRef(false);
   const sound = useRef<HTMLAudioElement>(null);
   const ref = useRef<HTMLDialogElement>(null);
@@ -58,6 +59,7 @@ export function Overture({ pl }: { pl: boolean }) {
       dialog.showModal();
 
       if (track && !document.hidden) {
+        track.muted = false;
         track.volume = 0.65;
         track.currentTime = 0;
         retry.current = true;
@@ -158,32 +160,32 @@ export function Overture({ pl }: { pl: boolean }) {
           preload="none"
           onPlaying={() => {
             retry.current = false;
+            setMuted(sound.current?.muted ?? false);
             setPlaying(true);
           }}
           onPause={() => setPlaying(false)}
         />
-        <button
-          className="grillSound"
-          type="button"
-          aria-pressed={playing}
-          onClick={() => {
-            const track = sound.current;
-            if (!track) return;
-            retry.current = false;
-            track.volume = 0.65;
-            if (track.paused) void track.play().catch(() => setPlaying(false));
-            else track.pause();
-          }}
-        >
-          {playing ? <Volume2 size={17} /> : <VolumeX size={17} />}
-          {pl
-            ? playing
-              ? "Wycisz"
-              : "Włącz dźwięk"
-            : playing
-              ? "Mute"
-              : "Sound on"}
-        </button>
+        {playing && (
+          <button
+            className="grillSound"
+            type="button"
+            onClick={() => {
+              const track = sound.current;
+              if (!track) return;
+              track.muted = !track.muted;
+              setMuted(track.muted);
+            }}
+          >
+            {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+            {pl
+              ? muted
+                ? "Przywróć dźwięk"
+                : "Wycisz"
+              : muted
+                ? "Unmute"
+                : "Mute"}
+          </button>
+        )}
         <div className="timeline" aria-hidden="true" />
       </dialog>
     </>
