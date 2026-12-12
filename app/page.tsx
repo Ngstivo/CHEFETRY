@@ -1,3 +1,4 @@
+import { Overture } from "./overture";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { Globe2, UserRound, ConciergeBell, Menu } from "lucide-react";
@@ -419,6 +420,7 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
         )}
       </main>
       <footer>
+        {!view && <Overture pl={pl} />}
         <strong>CHEFETRY</strong> Where chefs create experiences.
         <Link href="/?view=legal">Terms & privacy</Link>
         <Link href="/?view=staff">Staff</Link>

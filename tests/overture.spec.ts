@@ -1,0 +1,44 @@
+import { test, expect } from "@playwright/test";
+for (const width of [390, 1440]) {
+  test("Opening, skip and replay at " + width, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const intro = page.getByRole("dialog", { name: "CHEFETRY" });
+    await expect(intro).toBeVisible();
+    await expect(
+      intro.getByText("Where chefs create experiences."),
+    ).toBeVisible();
+    await page.waitForFunction(
+      () =>
+        document.querySelector(".wordmark")?.getAnimations()[0]?.playState ===
+        "finished",
+    );
+    await page.screenshot({
+      path: info.outputPath("opening.jpg"),
+      quality: 84,
+    });
+    await intro.getByRole("button", { name: "Enter" }).click();
+    await expect(intro).not.toBeVisible();
+    await page.reload();
+    await expect(page.getByPlaceholder("Enter your city")).toBeVisible();
+    await expect(intro).not.toBeVisible();
+    await page.getByRole("button", { name: "Replay intro" }).click();
+    await expect(intro).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(intro).not.toBeVisible();
+  });
+}
+test("Automatic entry and accessible bypasses", async ({ page }) => {
+  await page.goto("/?view=studio");
+  await expect(page.locator("dialog")).toHaveCount(0);
+  await page.goto("/#how");
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await page.goto("/?intro=check");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog")).not.toBeVisible({ timeout: 9500 });
+  await page.evaluate(() => sessionStorage.clear());
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await page.getByPlaceholder("Enter your city").fill("Warsaw");
+});
