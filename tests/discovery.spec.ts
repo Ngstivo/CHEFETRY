@@ -12,11 +12,17 @@ for (const width of [390, 1440]) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
+    await expect(
+      page.getByText("Restaurant chefs at home", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/The restaurant sends a chef from its team/),
+    ).toBeVisible();
     await page.getByPlaceholder("Enter your city").fill("Warsaw");
     await page.getByPlaceholder("Add guests").fill("4");
     await page.getByRole("button", { name: "Search" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Find your experience",
+      "Choose a restaurant",
     );
     await expect(page.locator("input[name=city]")).toHaveValue("Warsaw");
     await expect(page.locator("input[name=guests]")).toHaveValue("4");

@@ -28,7 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
   const t = (a: string, b: string) => (pl ? b : a);
   const links = (
     <>
-      <Link href="/?view=explore">{t("Experiences", "Oferta")}</Link>
+      <Link href="/?view=explore">{t("Restaurants", "Restauracje")}</Link>
       <Link href="/#how">{t("How it works", "Jak to działa")}</Link>
       <Link href="/?view=studio">
         {t("For restaurants", "Dla restauracji")}
@@ -107,7 +107,7 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
         .range(offset, offset + 12);
       return (
         <>
-          <h1>{t("Find your experience", "Znajdź ofertę")}</h1>
+          <h1>{t("Choose a restaurant", "Wybierz restaurację")}</h1>
           <form>
             <input type="hidden" name="view" value="explore" />
             <div className="grid gap-3 sm:grid-cols-2">
@@ -161,20 +161,43 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
           {!results || results.error ? (
             "Catalogue unavailable. Please try again later."
           ) : !results.data.length ? (
-            "No matching experiences. Try another date or city."
+            t(
+              "No matching restaurants. Try another date or city.",
+              "Nie znaleziono restauracji. Zmień datę lub miasto.",
+            )
           ) : (
             <div className="cards">
-              {results.data.slice(0, 12).map((e) => (
-                <article key={e.id}>
-                  <small>{e.city}</small>
+              {Array.from(
+                new Map(
+                  results.data.slice(0, 12).map((e) => [e.restaurant, e]),
+                ).values(),
+              ).map((r) => (
+                <article key={r.restaurant}>
+                  <small>
+                    {r.city} · {r.cuisine}
+                  </small>
                   <h3>
-                    <Link href={"/?view=experience&id=" + e.id}>{e.title}</Link>
+                    <Link href={"/?view=restaurant&id=" + r.restaurant}>
+                      {r.name}
+                    </Link>
                   </h3>
-                  {e.name} · {e.chef}
-                  <p>
-                    {money(e.price, e.currency)}{" "}
-                    {e.per_guest ? "per guest" : "fixed"}
-                  </p>
+                  {results.data
+                    .slice(0, 12)
+                    .filter((e) => e.restaurant === r.restaurant)
+                    .map((e) => (
+                      <p key={e.id}>
+                        {e.title} · {money(e.price, e.currency)}{" "}
+                        {e.per_guest
+                          ? t("per guest", "za osobę")
+                          : t("fixed", "za całość")}
+                      </p>
+                    ))}
+                  <Link href={"/?view=restaurant&id=" + r.restaurant}>
+                    {t(
+                      "View restaurant and menus",
+                      "Zobacz restaurację i menu",
+                    )}
+                  </Link>
                 </article>
               ))}
             </div>
@@ -202,13 +225,24 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
             {r.city} · {r.cuisine}
           </p>
           <p>{r.description}</p>
-          <h3>{r.chef}</h3>
+          <h3>{t("Meet the team", "Poznaj zespół")}</h3>
+          <p>{r.chef}</p>
           <p>{r.bio}</p>
+          <h3>{t("Choose a menu", "Wybierz menu")}</h3>
+          <p>
+            {t(
+              "The restaurant assigns a chef from its team for your booking.",
+              "Restauracja wyznaczy do Twojej rezerwacji kucharza ze swojego zespołu.",
+            )}
+          </p>
           {(
             await db?.from("listings").select().eq("restaurant", r.id)
           )?.data?.map((e) => (
             <Link key={e.id} href={"/?view=experience&id=" + e.id}>
-              {e.title}
+              {e.title} · {money(e.price, e.currency)}{" "}
+              {e.per_guest
+                ? t("per guest", "za osobę")
+                : t("fixed", "za całość")}
             </Link>
           ))}
         </>
@@ -232,8 +266,17 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
         <>
           <h1>{e.title}</h1>
           <Link href={"/?view=restaurant&id=" + e.restaurant}>
-            {e.name} · {e.chef} · {e.city}
+            {e.name} · {e.city}
           </Link>
+          <p>
+            {pl
+              ? "Restauracja " +
+                e.name +
+                " wyśle kucharza ze swojego zespołu pod wskazany adres."
+              : "A chef from " +
+                e.name +
+                " will prepare this menu at your chosen location."}
+          </p>
           <p>{e.menu}</p>
           <p>
             {money(e.price, e.currency)} {e.per_guest ? "per person" : "fixed"}{" "}

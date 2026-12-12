@@ -22,7 +22,7 @@ export function Home({ pl }: { pl: boolean }) {
         <Image src="/chef.webp" fill priority sizes="100vw" alt="" />
         <div className="wrap">
           <small>
-            {t("Private chefs in Poland", "Prywatni kucharze w Polsce")}
+            {t("Restaurant chefs at home", "Kucharze z restauracji u Ciebie")}
           </small>
           <h1>
             {t("Exceptional dining,", "Wyjątkowa kolacja,")}
@@ -31,8 +31,8 @@ export function Home({ pl }: { pl: boolean }) {
           </h1>
           <p>
             {t(
-              "Book a professional chef to cook for you and your guests in the comfort of your home.",
-              "Zaproś profesjonalnego kucharza do domu i ciesz się kolacją z bliskimi.",
+              "Choose a restaurant and a menu. The restaurant sends a chef from its team to cook for you and your guests.",
+              "Wybierz restaurację i menu. Kucharz z jej zespołu przyjedzie do Ciebie i przygotuje posiłek dla Ciebie i Twoich gości.",
             )}
           </p>
           <form className="search" action="/">
@@ -75,7 +75,7 @@ export function Home({ pl }: { pl: boolean }) {
         <div className="line">
           <h2>{t("Explore by occasion", "Wybierz okazję")}</h2>
           <Link href="/?view=explore">
-            {t("View all experiences", "Wszystkie oferty")}{" "}
+            {t("Browse restaurants", "Zobacz restauracje")}{" "}
             <ArrowRight size={18} />
           </Link>
         </div>
@@ -116,14 +116,14 @@ export function Guide({ pl }: { pl: boolean }) {
       <div className="grid gap-8 md:grid-cols-3">
         {(pl
           ? [
-              "Wybierz miasto, datę i liczbę gości.",
-              "Sprawdź menu i uzgodnij alergeny z restauracją.",
-              "Potwierdź cenę i zasady anulowania przed płatnością.",
+              "Wybierz restaurację, która obsługuje Twoją okolicę w wybranym terminie.",
+              "Wybierz menu, omów alergie z restauracją i sprawdź cenę oraz zasady anulowania.",
+              "W dniu spotkania kucharz z restauracji przyjedzie pod wskazany adres i przygotuje posiłek dla Twoich gości.",
             ]
           : [
-              "Find a chef serving your city on your chosen date.",
-              "Choose a menu. Discuss allergies and kitchen needs with the restaurant.",
-              "Review your price and cancellation terms before paying.",
+              "Choose a restaurant that serves your area on your event date.",
+              "Pick a menu, discuss allergies with the restaurant and review the price and cancellation terms.",
+              "On the day, a chef from the restaurant comes to your home or venue to cook for your guests.",
             ]
         ).map((v, i) => (
           <article key={v}>

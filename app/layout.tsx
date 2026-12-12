@@ -5,9 +5,9 @@ import { cookies } from "next/headers";
 import { origin } from "./db";
 export const metadata = {
   metadataBase: new URL(origin),
-  title: "CHEFETRY · Private chefs at home",
+  title: "CHEFETRY · Restaurant chefs at your table",
   description:
-    "Discover private dining, tasting menus and chefs for your next gathering in Poland.",
+    "Choose a restaurant in Poland and explore its menus. A chef from the restaurant cooks for your guests at your home or event venue.",
 };
 export default async function Layout({
   children,
