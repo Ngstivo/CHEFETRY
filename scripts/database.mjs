@@ -46,7 +46,12 @@ if (!env.SUPABASE_DB_PASSWORD) {
     password: env.SUPABASE_DB_PASSWORD,
     database: "postgres",
     max: 1,
-    ssl: { rejectUnauthorized: true },
+    ssl: {
+      rejectUnauthorized: true,
+      ca: env.SUPABASE_DB_CA_FILE
+        ? await readFile(env.SUPABASE_DB_CA_FILE, "utf8")
+        : undefined,
+    },
     connect_timeout: 12,
     prepare: false,
   });

@@ -10,4 +10,5 @@
 
 For a fresh staging project, set SUPABASE_URL and SUPABASE_DB_PASSWORD in ignored .env.local. Use Node 24. Run `npm run db:check` for connectivity, then `npm run db:migrate` to apply the SQL files in one transaction. Run db:check again and verify the booking table exists. Choose either this migration runner or the SQL editor for initial provisioning. Do not mix migration histories. The runner records SHA-256 hashes and refuses altered migrations.
 
-Direct database access may need IPv6. If unavailable, copy the session pooler hostname from Supabase Connect into SUPABASE_POOLER_HOST. The script derives the scoped username and uses port 5432. For a private certificate chain, use NODE_EXTRA_CA_CERTS with the trusted Supabase root certificate file before starting Node. Keep certificate verification enabled. Never put the DB password in Vercel or Git. API keys can be supplied later.
+Direct database access may need IPv6. If unavailable, copy the session pooler hostname from Supabase Connect into SUPABASE_POOLER_HOST. The script derives the scoped username and uses port 5432. For a private certificate chain, use SUPABASE_DB_CA_FILE with the trusted Supabase root certificate file before starting Node. Keep certificate verification enabled. Never put the DB password in Vercel or Git. API keys can be supplied later.
+
