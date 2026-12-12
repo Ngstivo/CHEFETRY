@@ -58,22 +58,22 @@ footer .replay:hover {
       #080b072b 88%
     ),
     linear-gradient(0deg, #01050288, transparent 23%),
-    url("/overture-0.webp") center / cover no-repeat;
+    url("/ribeye-0.webp") center / 100% 100% no-repeat;
   animation: ignite 1.2s ease-out both;
 }
 .overture .signature {
   display: grid;
   justify-items: center;
   position: absolute;
-  top: 50%;
+  top: 24%;
   transform: translateY(-54%);
   width: 100%;
   text-shadow: 0 2px 24px #020700;
 }
 .bell {
   color: #f7d699;
-  width: clamp(115px, 12vw, 205px);
-  margin-bottom: clamp(10px, 2vh, 28px);
+  width: min(12vw, 16vh);
+  margin-bottom: 1vh;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 210;
@@ -81,34 +81,47 @@ footer .replay:hover {
 }
 .wordmark {
   font:
-    400 min(10.3vw, 17vh)/1 Georgia,
+    400 min(9vw, 12vh)/1 Georgia,
     "Times New Roman",
     serif;
   letter-spacing: 0.075em;
   padding-left: 0.075em;
-  background: linear-gradient(
-    112deg,
-    #f6dfb1 22%,
-    #fff5dc 40%,
-    #fff 48%,
-    #edc586 55%,
-    #fff1cd 66%
-  );
-  background-size: 250% 100%;
-  background-clip: text;
-  color: transparent;
-  text-shadow: none;
-  animation:
-    engrave 1.2s cubic-bezier(0.15, 0.7, 0.25, 1) both,
-    shine 3.9s 0.35s ease-in-out both;
+  color: #ffeac4;
 }
+.wordmark span {
+  display: inline-block;
+  animation: engrave 2.2s ease-out both;
+}
+.signature p span {
+  animation: inscribe 1.65s both;
+  white-space: pre-wrap;
+}
+.overture canvas {
+  mix-blend-mode: screen;
+  animation: ignite 1.3s both;
+}
+.overture .grillSound {
+  position: absolute;
+  right: 4%;
+  top: 4%;
+  background: #130e09ad;
+  border: 1px solid #ffdfa755;
+  border-radius: 32px;
+  color: #ffe8bd;
+  gap: 9px;
+  padding: 12px 17px;
+  font: 500 13px sans-serif;
+}
+.overture .grillSound:hover {
+  background: #502916;
+}
+
 .signature p {
   font:
     italic 400 clamp(19px, 2.1vw, 38px)/1.4 Georgia,
     serif;
   color: #fff4dc;
   margin: clamp(8px, 2vh, 24px) auto 0;
-  animation: inscribe 1s 0.45s both;
 }
 .overture .enter {
   position: absolute;
@@ -190,7 +203,7 @@ footer .replay:hover {
 }
 @keyframes engrave {
   from {
-    letter-spacing: 0.18em;
+    transform: translateY(0.1em);
     filter: blur(10px);
     opacity: 0;
   }
@@ -198,14 +211,6 @@ footer .replay:hover {
     letter-spacing: 0.075em;
     filter: blur(0);
     opacity: 1;
-  }
-}
-@keyframes shine {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0 0;
   }
 }
 @keyframes inscribe {
@@ -240,20 +245,21 @@ footer .replay:hover {
   .overture[open]::before {
     background:
       linear-gradient(0deg, #01050288, transparent 23%),
-      url("/overture-1.webp") center/cover no-repeat;
+      url("/ribeye-1.webp") center / 100% 100% no-repeat;
   }
   .wordmark {
-    font-size: 14vw;
+    font-size: min(14vw, 12vh);
   }
   .signature p {
     max-width: 90%;
     font-size: clamp(17px, 4.7vw, 29px);
   }
   .overture .signature {
+    top: 27%;
     transform: translateY(-55%);
   }
   .bell {
-    width: 28vw;
+    width: min(28vw, 15vh);
   }
 }
 @media (max-height: 500px) {
@@ -262,7 +268,7 @@ footer .replay:hover {
     padding: 10px 24px;
   }
   .bell {
-    width: 95px;
+    width: 12vh;
     margin: 0;
   }
   .signature p {

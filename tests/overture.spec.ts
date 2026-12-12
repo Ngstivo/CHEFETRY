@@ -5,13 +5,20 @@ for (const width of [390, 1440]) {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     const intro = page.getByRole("dialog", { name: "CHEFETRY" });
     await expect(intro).toBeVisible();
-    await expect(
-      intro.getByText("Where chefs create experiences."),
-    ).toBeVisible();
+    await expect(intro.locator("p")).toHaveText(
+      "Where chefs create experiences.",
+    );
+    await intro.getByText("Sound on").click();
+    await page.waitForFunction(
+      () => document.querySelector("audio")!.currentTime > 0.15,
+      null,
+      { timeout: 5000 },
+    );
     await page.waitForFunction(
       () =>
-        document.querySelector(".wordmark")?.getAnimations()[0]?.playState ===
-        "finished",
+        document
+          .querySelector(".signature p span:last-child")
+          ?.getAnimations()[0]?.playState === "finished",
     );
     await page.screenshot({
       path: info.outputPath("opening.jpg"),
@@ -19,6 +26,9 @@ for (const width of [390, 1440]) {
     });
     await intro.getByRole("button", { name: "Enter" }).click();
     await expect(intro).not.toBeVisible();
+    expect(
+      await intro.locator("audio").evaluate((a: HTMLAudioElement) => a.paused),
+    ).toBe(true);
     await page.reload();
     await expect(page.getByPlaceholder("Enter your city")).toBeVisible();
     await expect(intro).not.toBeVisible();
@@ -35,7 +45,7 @@ test("Automatic entry and accessible bypasses", async ({ page }) => {
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await page.goto("/?intro=check");
   await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.getByRole("dialog")).not.toBeVisible({ timeout: 9500 });
+  await expect(page.getByRole("dialog")).not.toBeVisible({ timeout: 13500 });
   await page.evaluate(() => sessionStorage.clear());
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
