@@ -96,28 +96,51 @@ export async function submit(f: FormData) {
     (await cookies()).set("lang", f.get("lang") === "pl" ? "pl" : "en");
     redirect("/");
   }
-  if (!ready) redirect("/?view=login&notice=offline");
+  const authPage = view === "studio" ? "/?view=studio" : "/?view=login";
+  if (!ready) redirect(authPage + "&notice=offline");
   let path = "/?view=" + view;
   try {
     const db = await database();
     if (["signup", "login", "reset"].includes(op)) {
       const email = z.email().parse(f.get("email")),
         password = String(f.get("password") || "");
-      const emailRedirectTo = origin + "/auth";
-      const result =
-        op === "reset"
-          ? await db.auth.resetPasswordForEmail(email, {
-              redirectTo: emailRedirectTo,
-            })
-          : op === "signup"
-            ? await db.auth.signUp({
-                email,
-                password: z.string().min(10).parse(password),
-                options: { emailRedirectTo },
+      if (op === "signup" && password.length < 10) {
+        path = authPage + "&notice=short";
+      } else {
+        const emailRedirectTo = origin + "/auth";
+        const result =
+          op === "reset"
+            ? await db.auth.resetPasswordForEmail(email, {
+                redirectTo: emailRedirectTo,
               })
-            : await db.auth.signInWithPassword({ email, password });
-      if (result.error) throw result.error;
-      if (op !== "login") path = "/?view=login&notice=email";
+            : op === "signup"
+              ? await db.auth.signUp({
+                  email,
+                  password: z.string().min(10).parse(password),
+                  options: { emailRedirectTo },
+                })
+              : await db.auth.signInWithPassword({ email, password });
+        if (result.error) throw result.error;
+        if (
+          op === "reset" ||
+          (op === "signup" &&
+            !("session" in result.data && result.data.session))
+        ) {
+          const jar = await cookies();
+          jar.set(
+            "auth_destination",
+            op === "signup" && view === "studio" ? "studio" : "account",
+            {
+              path: "/auth",
+              httpOnly: true,
+              sameSite: "lax",
+              secure: origin.startsWith("https:"),
+              maxAge: 86400,
+            },
+          );
+          path = authPage + "&notice=email";
+        }
+      }
     } else if (op === "logout") {
       await db.auth.signOut();
       path = "/";
@@ -125,7 +148,7 @@ export async function submit(f: FormData) {
       const {
         data: { user },
       } = await db.auth.getUser();
-      if (!user) path = "/?view=login";
+      if (!user) path = authPage;
       else if (op === "password") {
         if (
           (
@@ -166,10 +189,11 @@ export async function submit(f: FormData) {
       }
     }
   } catch {
+    const auth = ["login", "signup", "reset"].includes(op);
     path =
-      "/?view=" +
-      (["login", "signup", "reset"].includes(op) ? "login" : view) +
-      "&notice=failed";
+      (auth ? authPage : "/?view=" + view) +
+      "&notice=" +
+      (auth ? op : "failed");
   }
   redirect(path);
 }

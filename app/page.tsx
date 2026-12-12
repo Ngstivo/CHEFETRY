@@ -332,6 +332,12 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
               ? "Restaurant registration"
               : "Welcome to CHEFETRY"}
           </h1>
+          {view === "studio" && ready && (
+            <p>
+              Create an owner account or sign in. After confirming your email,
+              complete the restaurant application and submit it for review.
+            </p>
+          )}
           {!ready ? (
             <p>Account services are awaiting configuration.</p>
           ) : (
@@ -394,8 +400,18 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
             {q.notice && (
               <p role="alert" className="notice">
                 {q.notice === "email"
-                  ? "Check your email to continue."
-                  : "Unable to complete that action. Check the details and availability."}
+                  ? "Check your inbox. Open the link in this browser to continue."
+                  : q.notice === "short"
+                    ? "Choose a password with at least 10 characters."
+                    : q.notice === "login"
+                      ? "Sign-in failed. Check your email and password and make sure you confirmed your email."
+                      : q.notice === "signup"
+                        ? "Could not create an account. Check your email address and password, or sign in if you already have an account."
+                        : q.notice === "confirmation"
+                          ? "We could not complete the email link. If you already confirmed your email, sign in below."
+                          : q.notice === "reset"
+                            ? "Unable to request a reset. Check your email address and try again later."
+                            : "Unable to complete that action. Check the details and availability."}
               </p>
             )}
             {await content()}

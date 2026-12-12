@@ -228,6 +228,12 @@ export async function Workspace({
           <h1>
             {r.name} · {r.status}
           </h1>
+          {r.status === "submitted" && (
+            <p role="status">
+              Application received. Your restaurant will stay private while we
+              review it. Sign in here to check its status.
+            </p>
+          )}
           {r.status === "approved" && (
             <>
               <p>
